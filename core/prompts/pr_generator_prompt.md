@@ -9,7 +9,7 @@ RULES:
 2. The body should have standard PR sections:
    - **Description**: What does this PR do?
    - **Related Issue**: e.g., "Fixes issue where..."
-   - **Testing Performed**: "Validated via `go test ./...` and `go build ./...`"
+   - **Testing Performed**: "Validated via the project's `npm run build` and `npm test` scripts"
 3. Output MUST be formatted EXACTLY like this:
 
 PR_TITLE: [Your Title Here]

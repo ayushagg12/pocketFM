@@ -1,7 +1,7 @@
 import os
 import collections
 from dataclasses import dataclass
-from core.file_utils import get_dynamic_ignore_patterns
+from core.file_utils import get_dynamic_ignore_patterns, is_source_file
 
 
 @dataclass(frozen=True)
@@ -12,7 +12,7 @@ class GrepMatch:
     keyword: str
 
 
-def collect_grep_matches(repo_path: str, keyword: str, go_only: bool = True) -> list[GrepMatch]:
+def collect_grep_matches(repo_path: str, keyword: str, source_only: bool = True) -> list[GrepMatch]:
     """Return structured grep matches for one keyword."""
     if not keyword or not os.path.exists(repo_path):
         return []
@@ -25,7 +25,7 @@ def collect_grep_matches(repo_path: str, keyword: str, go_only: bool = True) -> 
         dirs[:] = [d for d in dirs if d not in ignore_dirs]
 
         for file in files:
-            if go_only and not file.endswith(".go"):
+            if source_only and not is_source_file(file):
                 continue
             if any(file.endswith(ext) for ext in ignore_exts):
                 continue

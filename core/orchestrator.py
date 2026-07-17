@@ -18,7 +18,7 @@ from tools.editor.file_reader import (
     read_file_with_line_numbers,
     read_ranked_files,
 )
-from tools.validator.go_tester import run_go_validation
+from tools.validator.node_tester import run_node_validation
 from core.file_utils import load_prompt
 from tools.registry.tool_registry import ToolRegistry
 
@@ -316,10 +316,10 @@ class AgentOrchestrator:
             console.print("[dim]Running Syntax Check (Local) & Blast Radius Check (Global)...[/dim]")
             
             modified_files = extract_modified_files(final_fix)
-            valid, val_msg, failing_context = run_go_validation(self.repo_path, modified_files)
+            valid, val_msg, failing_context = run_node_validation(self.repo_path, modified_files)
             
             if valid:
-                console.print("[bold green]✅ Validation successful! Code compiles and tests pass.[/bold green]")
+                console.print("[bold green]✅ Validation successful! Build and tests pass.[/bold green]")
                 # Flash final code in green for a few seconds
                 time.sleep(1)
                 console.print("\n[bold green]FINAL VALIDATED CODE INTEGRATED:[/bold green]")

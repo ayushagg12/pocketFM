@@ -99,7 +99,7 @@ def _extract_unified_diff(text: str) -> str:
 
 
 def _normalize_file_blocks(text: str) -> str:
-    code_blocks = re.findall(r"```(?:go)?\n(.*?)```", text, re.DOTALL)
+    code_blocks = re.findall(r"```(?:[a-zA-Z]+)?\n(.*?)```", text, re.DOTALL)
     if not code_blocks:
         return textwrap.dedent(text).strip()
 
@@ -109,6 +109,6 @@ def _normalize_file_blocks(text: str) -> str:
         sections.append(intro)
 
     for block in code_blocks:
-        sections.append("```go\n" + block.strip() + "\n```")
+        sections.append("```ts\n" + block.strip() + "\n```")
 
     return "\n\n".join(sections)

@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from tools.search.grep_tool import GrepMatch, collect_grep_matches
+from core.file_utils import is_source_file
 
 
 STOP_WORDS = {
@@ -27,8 +28,14 @@ STOP_WORDS = {
     "with",
 }
 
-GO_SYMBOL_PATTERN = re.compile(
-    r"^\s*(?:func\s+(?:\([^)]*\)\s*)?|type\s+)(?P<name>[A-Za-z_][A-Za-z0-9_]*)\b"
+# Matches top-level JS/TS declarations and captures the declared name:
+#   function foo / async function* foo / class Foo / interface Foo
+#   type Foo = / enum Foo / const|let|var foo = (...) => ...
+# Optionally prefixed by `export` / `export default`.
+JS_SYMBOL_PATTERN = re.compile(
+    r"^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?"
+    r"(?:function\*?\s+|class\s+|interface\s+|type\s+|enum\s+|(?:const|let|var)\s+)"
+    r"(?P<name>[A-Za-z_$][A-Za-z0-9_$]*)\b"
 )
 
 
@@ -88,7 +95,7 @@ def rank_relevant_files(
     keyword_hits_by_file: dict[str, set[str]] = defaultdict(set)
 
     for keyword in keywords:
-        for match in collect_grep_matches(repo_path, keyword, go_only=True):
+        for match in collect_grep_matches(repo_path, keyword, source_only=True):
             matches_by_file[match.file_path].append(match)
             keyword_hits_by_file[match.file_path].add(keyword)
 
@@ -117,7 +124,7 @@ def format_ranked_files(ranked_files: list[RankedFile]) -> str:
     if not ranked_files:
         return "No ranked Go files found from the issue keywords."
 
-    lines = ["Ranked candidate Go files:"]
+    lines = ["Ranked candidate source files:"]
     for index, ranked_file in enumerate(ranked_files, 1):
         symbols = ", ".join(ranked_file.symbol_hits) or "none"
         keywords = ", ".join(ranked_file.keywords) or "none"
@@ -139,8 +146,8 @@ def read_file_with_line_numbers(repo_path: str, filepath: str) -> str:
 
     if not full_path.startswith(repo_root + os.sep) and full_path != repo_root:
         return f"Error reading file: '{filepath}' escapes the repository."
-    if not full_path.endswith(".go"):
-        return f"Error reading file: '{filepath}' is not a Go source file."
+    if not is_source_file(os.path.basename(full_path)):
+        return f"Error reading file: '{filepath}' is not a JS/TS source file."
 
     try:
         with open(full_path, "r", encoding="utf-8") as source_file:
@@ -171,7 +178,7 @@ def _find_symbol_hits(file_path: str, keywords: list[str]) -> list[str]:
     try:
         with open(file_path, "r", encoding="utf-8") as source_file:
             for line in source_file:
-                match = GO_SYMBOL_PATTERN.match(line)
+                match = JS_SYMBOL_PATTERN.match(line)
                 if not match:
                     continue
                 symbol_name = match.group("name")

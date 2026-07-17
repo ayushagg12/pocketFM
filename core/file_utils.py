@@ -1,14 +1,29 @@
 import os
 
 
+# Node.js / JavaScript / TypeScript source extensions the tools treat as code.
+SOURCE_EXTENSIONS = {
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".mjs",
+    ".cjs",
+}
+
+
+def is_source_file(filename: str) -> bool:
+    """True if the file is a JS/TS source file (ignoring declaration files)."""
+    if filename.endswith(".d.ts"):
+        return False
+    return any(filename.endswith(ext) for ext in SOURCE_EXTENSIONS)
+
+
 DEFAULT_IGNORE_DIRS = {
     ".git",
     ".hg",
     ".svn",
     "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".ruff_cache",
     "node_modules",
     "vendor",
     "venv",
@@ -44,9 +59,20 @@ def get_dynamic_ignore_patterns(repo_path: str) -> tuple[set[str], set[str]]:
     if not os.path.exists(repo_path):
         return ignore_dirs, ignore_exts
 
-    if os.path.exists(os.path.join(repo_path, "go.mod")):
-        ignore_dirs.update({"bin", "coverage", "tmp"})
-        ignore_exts.update({".test", ".out"})
+    # Node.js specific build/cache artifacts.
+    if os.path.exists(os.path.join(repo_path, "package.json")):
+        ignore_dirs.update({
+            ".next",
+            ".nuxt",
+            ".svelte-kit",
+            "coverage",
+            "out",
+            ".turbo",
+            ".cache",
+            ".parcel-cache",
+            "storybook-static",
+        })
+        ignore_exts.update({".map", ".min.js", ".tsbuildinfo"})
 
     return ignore_dirs, ignore_exts
 
