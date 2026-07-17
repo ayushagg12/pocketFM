@@ -1,6 +1,6 @@
 # Agentic PR Builder
 
-[![Built by thegirlhacker](https://img.shields.io/badge/Built_by-thegirlhacker-blue.svg)](https://github.com/thegirlhacker)
+[![Built by ayushagg12](https://img.shields.io/badge/Built_by-ayushagg12-blue.svg)](https://github.com/ayushagg12)
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
